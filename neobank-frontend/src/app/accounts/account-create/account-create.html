@@ -1,0 +1,92 @@
+﻿<div class="form-card">
+  @if (step === 'loading') {
+    <div class="loading-state">
+      <span class="spinner"></span>
+      <p>Checking KYC status...</p>
+    </div>
+  }
+
+  @if (step === 'kyc') {
+    <h3>KYC Verification Required</h3>
+    <p class="form-desc">Complete your identity verification before opening an account</p>
+
+    @if (kycStatus && kycStatus.kycStatus === 'REJECTED') {
+      <div class="alert alert-error">Your previous KYC was rejected. Please resubmit.</div>
+    }
+
+    <form [formGroup]="kycForm" (ngSubmit)="submitKyc()">
+      <div class="form-group">
+        <label for="documentType">Document Type</label>
+        <select id="documentType" formControlName="documentType" class="form-control">
+          <option value="AADHAAR">Aadhaar Card</option>
+          <option value="PAN">PAN Card</option>
+          <option value="PASSPORT">Passport</option>
+          <option value="DRIVING_LICENSE">Driving License</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="documentNumber">Document Number</label>
+        <input id="documentNumber" formControlName="documentNumber" class="form-control"
+               placeholder="Enter document number" />
+        @if (kycForm.get('documentNumber')?.touched && kycForm.get('documentNumber')?.invalid) {
+          <small class="error-text">Valid document number is required</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="fullName">Full Name (as on document)</label>
+        <input id="fullName" formControlName="fullName" class="form-control"
+               placeholder="Enter full name as on document" />
+        @if (kycForm.get('fullName')?.touched && kycForm.get('fullName')?.invalid) {
+          <small class="error-text">Full name is required</small>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="loading || kycForm.invalid">
+          @if (!loading) { Submit KYC }
+          @if (loading) { <span class="spinner"></span> Submitting… }
+        </button>
+        <button type="button" class="btn-outline" (click)="cancelled.emit()">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (step === 'account') {
+    <h3>Open New Account</h3>
+    <p class="form-desc">
+      <span class="kyc-badge verified">✓ KYC Verified</span>
+      Choose the account type that suits your needs
+    </p>
+
+    <form [formGroup]="accountForm" (ngSubmit)="submitAccount()">
+      <div class="account-type-selector">
+        <label class="type-option" [class.selected]="accountForm.get('accountType')?.value === 'SAVINGS'">
+          <input type="radio" formControlName="accountType" value="SAVINGS" />
+          <div class="type-content">
+            <span class="type-icon">💰</span>
+            <strong>Savings</strong>
+            <small>Earn interest on your balance</small>
+          </div>
+        </label>
+        <label class="type-option" [class.selected]="accountForm.get('accountType')?.value === 'CURRENT'">
+          <input type="radio" formControlName="accountType" value="CURRENT" />
+          <div class="type-content">
+            <span class="type-icon">🔄</span>
+            <strong>Current</strong>
+            <small>For everyday transactions</small>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          @if (!loading) { Open Account }
+          @if (loading) { <span class="spinner"></span> Creating… }
+        </button>
+        <button type="button" class="btn-outline" (click)="cancelled.emit()">Cancel</button>
+      </div>
+    </form>
+  }
+</div>

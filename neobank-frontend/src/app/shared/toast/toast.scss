@@ -1,0 +1,93 @@
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: none;
+  max-width: 400px;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: toastSlide 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  cursor: pointer;
+  border-left: 4px solid transparent;
+  min-width: 300px;
+  pointer-events: all;
+  transition: box-shadow 0.2s, transform 0.2s;
+
+  &:hover {
+    box-shadow: 0 14px 50px rgba(0, 0, 0, 0.18);
+    transform: translateY(-2px);
+  }
+
+  &.toast-success {
+    border-color: #38a169;
+    background: linear-gradient(105deg, #f0fff4 0%, #fff 60%);
+    .toast-message { color: #276749; }
+    .toast-icon   { color: #38a169; }
+  }
+
+  &.toast-error {
+    border-color: #e53e3e;
+    background: linear-gradient(105deg, #fff5f5 0%, #fff 60%);
+    .toast-message { color: #9b2c2c; }
+    .toast-icon   { color: #e53e3e; }
+  }
+
+  &.toast-warning {
+    border-color: #d69e2e;
+    background: linear-gradient(105deg, #fffff0 0%, #fff 60%);
+    .toast-message { color: #744210; }
+    .toast-icon   { color: #d69e2e; }
+  }
+
+  &.toast-info {
+    border-color: #3182ce;
+    background: linear-gradient(105deg, #ebf8ff 0%, #fff 60%);
+    .toast-message { color: #2a69ac; }
+    .toast-icon   { color: #3182ce; }
+  }
+}
+
+.toast-icon {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+  line-height: 1;
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.toast-dismiss {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: #a0aec0;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: color 0.2s;
+
+  &:hover { color: #4a5568; }
+}
+
+@keyframes toastSlide {
+  from { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}

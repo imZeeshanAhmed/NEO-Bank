@@ -1,0 +1,123 @@
+﻿<div class="page">
+  @if (account) {
+    <div class="tx-account-header">
+      <div class="back-link"><a routerLink="/dashboard">← Dashboard</a></div>
+      <div class="tx-account-info">
+        <div>
+          <h2>{{ account.accountNumber }}</h2>
+          <span class="acc-type-badge">{{ account.accountType }}</span>
+        </div>
+        <div class="tx-balance">
+          <span class="balance-label">Current Balance</span>
+          <span class="balance-amount">₹ {{ account.balance | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (transactions.length > 0) {
+    <div class="tx-stats">
+      <div class="tx-stat credit-stat">
+        <span class="stat-label">Total Credits</span>
+        <span class="stat-val credit-val">+ ₹ {{ totalCredits | number:'1.2-2' }}</span>
+      </div>
+      <div class="tx-stat debit-stat">
+        <span class="stat-label">Total Debits</span>
+        <span class="stat-val debit-val">- ₹ {{ totalDebits | number:'1.2-2' }}</span>
+      </div>
+      <div class="tx-stat">
+        <span class="stat-label">Transactions</span>
+        <span class="stat-val">{{ transactions.length }}</span>
+      </div>
+    </div>
+  }
+
+  <div class="section-header">
+    <h3>Transaction History</h3>
+    <button class="btn-accent" (click)="showForm = !showForm">
+      {{ showForm ? '✕ Cancel' : '+ New Transaction' }}
+    </button>
+  </div>
+
+  @if (showForm) {
+    <app-transaction-form
+      [accountId]="accountId"
+      (created)="onTransactionCreated()"
+      (cancelled)="showForm = false">
+    </app-transaction-form>
+  }
+
+  <div class="tx-controls">
+    <div class="filter-group">
+      <button class="filter-btn" [class.active]="filter === 'ALL'" (click)="setFilter('ALL')">All</button>
+      <button class="filter-btn credit-filter" [class.active]="filter === 'CREDIT'" (click)="setFilter('CREDIT')">Credits</button>
+      <button class="filter-btn debit-filter"  [class.active]="filter === 'DEBIT'"  (click)="setFilter('DEBIT')">Debits</button>
+    </div>
+    <button class="sort-btn" (click)="toggleSort()">
+      Date {{ sortAsc ? '↑ Oldest' : '↓ Newest' }}
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">
+      <div class="spinner-lg"></div>
+      <p>Loading transactions…</p>
+    </div>
+  }
+
+  @if (!loading) {
+    <div class="tx-table-wrapper">
+      @if (filtered.length > 0) {
+        <table class="tx-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th class="text-right">Amount</th>
+              <th class="text-right">Balance After</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tx of filtered; track tx.id) {
+              <tr [class.tx-credit]="tx.type === 'CREDIT'" [class.tx-debit]="tx.type === 'DEBIT'">
+                <td class="tx-date">
+                  <span class="date-main">{{ tx.transactionDate | date:'dd MMM yyyy' }}</span>
+                  <span class="date-time">{{ tx.transactionDate | date:'hh:mm a' }}</span>
+                </td>
+                <td>
+                  <span class="tx-badge"
+                        [class.credit-badge]="tx.type === 'CREDIT'"
+                        [class.debit-badge]="tx.type === 'DEBIT'">
+                    {{ tx.type === 'CREDIT' ? '↑' : '↓' }} {{ tx.type }}
+                  </span>
+                </td>
+                <td class="tx-desc">{{ tx.description || '—' }}</td>
+                <td class="text-right">
+                  <span [class.credit-amount]="tx.type === 'CREDIT'" [class.debit-amount]="tx.type === 'DEBIT'">
+                    {{ tx.type === 'CREDIT' ? '+' : '-' }} ₹ {{ tx.amount | number:'1.2-2' }}
+                  </span>
+                </td>
+                <td class="text-right tx-balance">₹ {{ tx.balanceAfter | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No transactions found</h3>
+          <p>{{ filter !== 'ALL' ? 'No ' + filter.toLowerCase() + ' transactions yet.' : 'Start by making your first transaction.' }}</p>
+        </div>
+      }
+    </div>
+  }
+
+  @if (totalPages > 1) {
+    <div class="pagination">
+      <button class="page-btn" (click)="prevPage()" [disabled]="currentPage === 0">← Previous</button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button class="page-btn" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">Next →</button>
+    </div>
+  }
+</div>

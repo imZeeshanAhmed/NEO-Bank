@@ -1,0 +1,59 @@
+﻿<div class="page">
+  <div class="profile-grid-single">
+    <div class="profile-main">
+      <div class="card">
+        <div class="card-header">
+          <div class="avatar-lg">{{ (user?.fullName || 'U')[0].toUpperCase() }}</div>
+          <div>
+            <h2>{{ user?.fullName }}</h2>
+            <span class="role-badge" [class.admin-badge]="isAdmin">{{ user?.role }}</span>
+            <span class="status-badge" [class.inactive]="!user?.isActive">
+              {{ user?.isActive ? '● Active' : '● Inactive' }}
+            </span>
+          </div>
+        </div>
+
+        @if (isAdmin) {
+          <div class="admin-link">
+            <a routerLink="/admin" class="btn-secondary"><span>🛡️</span> Go to Admin Panel</a>
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="save()" class="profile-form">
+          <div class="field-group">
+            <label>Full Name</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input formControlName="fullName" type="text" />
+            </div>
+            @if (form.get('fullName')?.invalid && form.get('fullName')?.touched) {
+              <span class="field-error">Minimum 2 characters required.</span>
+            }
+          </div>
+          <div class="field-group">
+            <label>Email Address</label>
+            <div class="input-wrapper">
+              <span class="input-icon">✉️</span>
+              <input formControlName="email" type="email" />
+            </div>
+            @if (form.get('email')?.invalid && form.get('email')?.touched) {
+              <span class="field-error">Valid email is required.</span>
+            }
+          </div>
+          <div class="field-group">
+            <label>Member Since</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📅</span>
+              <input type="text" [value]="(user?.createdAt | date:'dd MMMM yyyy') || '—'" disabled />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || saving">
+            @if (!saving) { Save Changes }
+            @if (saving) { <span class="spinner"></span> Saving… }
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+

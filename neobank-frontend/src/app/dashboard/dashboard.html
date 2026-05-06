@@ -1,0 +1,79 @@
+﻿<div class="page">
+  <!-- Stats Row -->
+  <div class="stats-grid">
+    <div class="stat-card primary">
+      <div class="stat-icon">💰</div>
+      <div class="stat-info">
+        <span class="stat-label">Total Balance</span>
+        <span class="stat-value">₹ {{ totalBalance | number:'1.2-2' }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏦</div>
+      <div class="stat-info">
+        <span class="stat-label">Total Accounts</span>
+        <span class="stat-value">{{ accounts.length }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💵</div>
+      <div class="stat-info">
+        <span class="stat-label">Savings Accounts</span>
+        <span class="stat-value">{{ savingsCount }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔄</div>
+      <div class="stat-info">
+        <span class="stat-label">Current Accounts</span>
+        <span class="stat-value">{{ currentCount }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accounts Section -->
+  <div class="section-header">
+    <h2>My Accounts</h2>
+    <button class="btn-accent" (click)="showCreateForm = !showCreateForm">
+      {{ showCreateForm ? '✕ Cancel' : '+ Open New Account' }}
+    </button>
+  </div>
+
+  @if (showCreateForm) {
+    <app-account-create (created)="onAccountCreated()" (cancelled)="showCreateForm = false"></app-account-create>
+  }
+
+  @if (loading) {
+    <div class="skeleton-grid">
+      @for (i of [1,2,3]; track i) { <div class="skeleton-card"></div> }
+    </div>
+  }
+
+  @if (!loading && accounts.length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">🏦</div>
+      <h3>No accounts yet</h3>
+      <p>Open your first account to get started with NeoBank</p>
+      <button class="btn-primary" (click)="showCreateForm = true">Open Account</button>
+    </div>
+  }
+
+  @if (!loading && accounts.length > 0) {
+    <div class="account-grid">
+      @for (acc of accounts; track acc.id) {
+        <div class="account-card" [class.savings]="acc.accountType === 'SAVINGS'" [class.current]="acc.accountType === 'CURRENT'">
+          <div class="acc-header">
+            <span class="acc-type-badge">{{ acc.accountType }}</span>
+            <span class="acc-icon">{{ acc.accountType === 'SAVINGS' ? '💰' : '🔄' }}</span>
+          </div>
+          <div class="acc-number">{{ acc.accountNumber }}</div>
+          <div class="acc-balance">₹ {{ acc.balance | number:'1.2-2' }}</div>
+          <div class="acc-footer">
+            <span class="acc-since">Since {{ acc.createdAt | date:'MMM yyyy' }}</span>
+            <a [routerLink]="['/accounts', acc.id, 'transactions']" class="btn-card">View Transactions →</a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

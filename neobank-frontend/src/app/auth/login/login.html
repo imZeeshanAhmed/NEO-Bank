@@ -1,0 +1,51 @@
+﻿<div class="auth-page">
+  <div class="auth-brand">
+    <div class="brand-logo">🏦</div>
+    <h1>NeoBank</h1>
+    <p>Your modern banking experience</p>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-card-header">
+      <h2>Welcome back</h2>
+      <p>Sign in to your account</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field-group">
+        <label>Email Address</label>
+        <div class="input-wrapper" [class.invalid]="field('email').invalid && field('email').touched">
+          <span class="input-icon">✉️</span>
+          <input formControlName="email" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        @if (field('email').hasError('required') && field('email').touched) {
+          <span class="field-error">Email is required.</span>
+        }
+        @if (field('email').hasError('email') && field('email').touched) {
+          <span class="field-error">Enter a valid email address.</span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label>Password</label>
+        <div class="input-wrapper" [class.invalid]="field('password').invalid && field('password').touched">
+          <span class="input-icon">🔒</span>
+          <input formControlName="password" [type]="showPassword ? 'text' : 'password'" placeholder="Your password" autocomplete="current-password" />
+          <button type="button" class="pwd-toggle" (click)="showPassword = !showPassword" tabindex="-1">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        @if (field('password').invalid && field('password').touched) {
+          <span class="field-error">Password is required.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        @if (!loading) { <span>Sign In</span> }
+        @if (loading)  { <span class="spinner"></span> }
+      </button>
+    </form>
+
+    <p class="auth-link">New to NeoBank? <a routerLink="/register">Create an account</a></p>
+  </div>
+</div>
